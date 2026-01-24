@@ -774,12 +774,15 @@ function setupFIRESettings() {
     });
 
     function updateWithdrawalTypeUI(type) {
+        const inflationSetting = document.getElementById('inflationSetting');
         if (type === 'fixed') {
             fixedAmountSetting.classList.remove('hidden');
             percentageSetting.classList.add('hidden');
+            inflationSetting.classList.remove('hidden');
         } else {
             fixedAmountSetting.classList.add('hidden');
             percentageSetting.classList.remove('hidden');
+            inflationSetting.classList.add('hidden');
         }
     }
 }
