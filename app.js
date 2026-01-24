@@ -223,21 +223,30 @@ function renderOverview() {
     if (totals.entityResults.length === 0) {
         tableBody.innerHTML = `
             <tr>
-                <td colspan="5" style="text-align: center; color: #888; padding: 30px;">
+                <td colspan="6" style="text-align: center; color: #888; padding: 30px;">
                     尚未新增任何投資實體
                 </td>
             </tr>
         `;
     } else {
-        tableBody.innerHTML = totals.entityResults.map(result => `
-            <tr>
-                <td>${result.entity.name}</td>
-                <td>${formatNumber(result.totalInvestment)}</td>
-                <td>${formatNumber(result.finalAsset)}</td>
-                <td>${formatNumber(result.profit)}</td>
-                <td>${formatPercent(result.profitRate)}</td>
-            </tr>
-        `).join('');
+        tableBody.innerHTML = totals.entityResults.map(result => {
+            const includeInFIRE = result.entity.includeInFIRE !== false;
+            return `
+                <tr>
+                    <td>${result.entity.name}</td>
+                    <td>${formatNumber(result.totalInvestment)}</td>
+                    <td>${formatNumber(result.finalAsset)}</td>
+                    <td>${formatNumber(result.profit)}</td>
+                    <td>${formatPercent(result.profitRate)}</td>
+                    <td style="text-align: center">
+                        <input type="checkbox"
+                            ${includeInFIRE ? 'checked' : ''}
+                            data-entity-id="${result.entity.id}"
+                            onchange="handleIncludeInFIREChange(this)">
+                    </td>
+                </tr>
+            `;
+        }).join('');
     }
 
     // 更新總計
@@ -364,9 +373,13 @@ function renderEntityDetail() {
 
 // 渲染 FIRE 模擬
 function renderFIRESimulation() {
-    // 取得起始資產（總覽頁的最終資產總計）
-    const totals = calculateTotals();
-    const initialAsset = totals.totalFinalAsset;
+    // 取得起始資產（只計算納入 FIRE 的實體）
+    const fireEntities = data.entities.filter(e => e.includeInFIRE !== false);
+    let initialAsset = 0;
+    fireEntities.forEach(entity => {
+        const result = calculateEntityData(entity);
+        initialAsset += result.finalAsset;
+    });
 
     // 更新起始資產顯示
     document.getElementById('fireInitialAsset').value = formatUSD(initialAsset);
@@ -509,6 +522,17 @@ function handleCompletedChange(checkbox) {
     }
 }
 
+// 處理納入 FIRE 狀態變更
+function handleIncludeInFIREChange(checkbox) {
+    const entityId = checkbox.dataset.entityId;
+    const entity = data.entities.find(e => e.id === entityId);
+    if (entity) {
+        entity.includeInFIRE = checkbox.checked;
+        renderFIRESimulation();
+        autoSave();
+    }
+}
+
 // 設定頁籤切換
 function setupTabs() {
     document.querySelectorAll('.tab').forEach(tab => {
@@ -582,7 +606,8 @@ function setupAddEntity() {
             returnRate,
             startDate,
             endDate,
-            investments: generateTimeSeries(startDate, endDate)
+            investments: generateTimeSeries(startDate, endDate),
+            includeInFIRE: true
         };
 
         data.entities.push(newEntity);
@@ -930,3 +955,4 @@ document.addEventListener('DOMContentLoaded', init);
 // 將函數暴露到全域（供 HTML 中的 inline event handler 使用）
 window.handleAmountChange = handleAmountChange;
 window.handleCompletedChange = handleCompletedChange;
+window.handleIncludeInFIREChange = handleIncludeInFIREChange;

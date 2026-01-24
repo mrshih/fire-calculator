@@ -307,6 +307,16 @@ h3 {
     text-align: right;
 }
 
+.summary-table td:last-child {
+    text-align: center;
+}
+
+.summary-table td:last-child input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+}
+
 .summary-table tbody tr:nth-child(odd),
 .data-table tbody tr:nth-child(odd) {
     background: #f9f9f9;
