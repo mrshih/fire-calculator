@@ -604,6 +604,92 @@ h3 {
     font-size: 14px;
 }
 
+/* Info Tooltip */
+.info-tooltip {
+    position: relative;
+    cursor: help;
+    color: #4a7c6f;
+    font-weight: bold;
+    margin-left: 4px;
+}
+
+.info-tooltip .tooltip-content {
+    display: none;
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #333;
+    color: white;
+    padding: 12px 15px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: normal;
+    line-height: 1.5;
+    width: 280px;
+    text-align: left;
+    z-index: 100;
+    margin-bottom: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+
+.info-tooltip .tooltip-content::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 6px solid transparent;
+    border-top-color: #333;
+}
+
+.info-tooltip:hover .tooltip-content {
+    display: block;
+}
+
+/* Table Header Tooltip */
+.th-tooltip {
+    position: relative;
+    cursor: help;
+    color: #a8d4c8;
+    font-weight: bold;
+    margin-left: 4px;
+}
+
+.th-tooltip .tooltip-content {
+    display: none;
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #333;
+    color: white;
+    padding: 12px 15px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: normal;
+    line-height: 1.5;
+    width: 280px;
+    text-align: left;
+    z-index: 100;
+    margin-bottom: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+
+.th-tooltip .tooltip-content::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 6px solid transparent;
+    border-top-color: #333;
+}
+
+.th-tooltip:hover .tooltip-content {
+    display: block;
+}
+
 .fire-setting-item input[type="number"],
 .fire-setting-item input[type="text"] {
     padding: 10px 12px;

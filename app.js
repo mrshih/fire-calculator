@@ -9,7 +9,8 @@ let data = {
         withdrawalAmount: 40000,    // 固定金額（USD/年）
         withdrawalPercentage: 4,    // 固定比例（%）
         simulationYears: 50,        // 模擬年數
-        exchangeRate: 32            // 美金兌台幣匯率
+        exchangeRate: 32,           // 美金兌台幣匯率
+        inflationRate: 0.03         // 年通膨率（預設 3%）
     }
 };
 
@@ -172,7 +173,7 @@ function calculateTotals() {
 }
 
 // FIRE 模擬計算
-function simulateFIRE(initialAsset, returnRate, withdrawalType, withdrawalValue, years) {
+function simulateFIRE(initialAsset, returnRate, withdrawalType, withdrawalValue, years, inflationRate) {
     const results = [];
     let currentAsset = initialAsset;
 
@@ -182,10 +183,11 @@ function simulateFIRE(initialAsset, returnRate, withdrawalType, withdrawalValue,
         // 計算投資收益
         const investmentGain = yearStart * returnRate;
 
-        // 計算提領金額
+        // 計算提領金額（考慮通膨調整）
         let withdrawal;
         if (withdrawalType === 'fixed') {
-            withdrawal = withdrawalValue;
+            // 固定金額隨通膨調整，維持購買力
+            withdrawal = withdrawalValue * Math.pow(1 + inflationRate, year - 1);
         } else {
             withdrawal = yearStart * (withdrawalValue / 100);
         }
@@ -375,9 +377,10 @@ function renderFIRESimulation() {
     const withdrawalType = settings.withdrawalType;
     const withdrawalValue = withdrawalType === 'fixed' ? settings.withdrawalAmount : settings.withdrawalPercentage;
     const years = settings.simulationYears;
+    const inflationRate = settings.inflationRate || 0;
 
     // 執行模擬
-    const results = simulateFIRE(initialAsset, returnRate, withdrawalType, withdrawalValue, years);
+    const results = simulateFIRE(initialAsset, returnRate, withdrawalType, withdrawalValue, years, inflationRate);
 
     // 計算摘要
     const totalWithdrawal = results.reduce((sum, r) => sum + r.withdrawal, 0);
@@ -694,16 +697,12 @@ function setupFIRESettings() {
             exchangeRate: 32
         };
     }
-    // 確保 exchangeRate 存在（相容舊檔案）
-    if (data.fireSettings.exchangeRate === undefined) {
-        data.fireSettings.exchangeRate = 32;
-    }
-
     const returnRateInput = document.getElementById('fireReturnRate');
     const withdrawalAmountInput = document.getElementById('fireWithdrawalAmount');
     const withdrawalPercentageInput = document.getElementById('fireWithdrawalPercentage');
     const simulationYearsInput = document.getElementById('fireSimulationYears');
     const exchangeRateInput = document.getElementById('fireExchangeRate');
+    const inflationRateInput = document.getElementById('fireInflationRate');
     const withdrawalTypeRadios = document.querySelectorAll('input[name="withdrawalType"]');
     const fixedAmountSetting = document.getElementById('fixedAmountSetting');
     const percentageSetting = document.getElementById('percentageSetting');
@@ -714,6 +713,7 @@ function setupFIRESettings() {
     withdrawalPercentageInput.value = data.fireSettings.withdrawalPercentage;
     simulationYearsInput.value = data.fireSettings.simulationYears;
     exchangeRateInput.value = data.fireSettings.exchangeRate;
+    inflationRateInput.value = (data.fireSettings.inflationRate * 100).toFixed(1);
 
     // 設定提領方式初始狀態
     withdrawalTypeRadios.forEach(radio => {
@@ -752,6 +752,13 @@ function setupFIRESettings() {
     // 匯率變更
     exchangeRateInput.addEventListener('change', () => {
         data.fireSettings.exchangeRate = parseFloat(exchangeRateInput.value) || 32;
+        renderFIRESimulation();
+        autoSave();
+    });
+
+    // 通膨率變更
+    inflationRateInput.addEventListener('change', () => {
+        data.fireSettings.inflationRate = parseFloat(inflationRateInput.value) / 100 || 0;
         renderFIRESimulation();
         autoSave();
     });

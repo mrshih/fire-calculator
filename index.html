@@ -157,11 +157,18 @@
                     </div>
                 </div>
 
-                <p class="entity-table-note">※ 每筆投入於「投入時間」當下投入，資產從該時間點開始複利成長</p>
                 <table class="data-table">
                     <thead>
                         <tr>
-                            <th>投入時間</th>
+                            <th>
+                                投入時間
+                                <span class="th-tooltip">
+                                    ⓘ
+                                    <span class="tooltip-content">
+                                        每筆投入於「投入時間」當下投入，資產從該時間點開始複利成長。
+                                    </span>
+                                </span>
+                            </th>
                             <th>完成</th>
                             <th>投入（USD）</th>
                             <th>累計投入（USD）</th>
@@ -249,6 +256,23 @@
                 </div>
 
                 <div class="fire-setting-item">
+                    <label>
+                        年通膨率 (%)
+                        <span class="info-tooltip">
+                            ⓘ
+                            <span class="tooltip-content">
+                                <strong>通膨率建議設定</strong><br>
+                                • 樂觀：2%（相信央行能控制通膨）<br>
+                                • 中性：2.5%（平衡考量）<br>
+                                • 保守：3%（FIRE 規劃建議）<br><br>
+                                退休期間長達 30-50 年，建議保守估計，留有安全邊際。
+                            </span>
+                        </span>
+                    </label>
+                    <input type="number" id="fireInflationRate" value="3" step="0.1" min="0" max="20">
+                </div>
+
+                <div class="fire-setting-item">
                     <label>美金兌台幣匯率</label>
                     <input type="number" id="fireExchangeRate" value="32" step="0.1" min="1">
                 </div>
@@ -269,7 +293,6 @@
             </div>
 
             <!-- 模擬結果表格 -->
-            <p class="fire-table-note">※ 假設於每年年末提領，讓資產享受完整一年的複利成長後再提領</p>
             <div class="fire-table-container">
                 <table class="fire-table">
                     <thead>
@@ -278,7 +301,16 @@
                             <th>年初資產（USD）</th>
                             <th>投資收益（USD）</th>
                             <th>提領金額（USD）</th>
-                            <th>提領金額（TWD）</th>
+                            <th>
+                                提領金額（TWD）
+                                <span class="th-tooltip">
+                                    ⓘ
+                                    <span class="tooltip-content">
+                                        假設於每年年末提領，讓資產享受完整一年的複利成長後再提領。<br><br>
+                                        固定金額提領會依通膨率逐年調整，以維持購買力。
+                                    </span>
+                                </span>
+                            </th>
                             <th>年末資產（USD）</th>
                         </tr>
                     </thead>
