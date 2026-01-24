@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>財富自由投資計劃</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- 啟動遮罩 -->
+    <div id="startupOverlay" class="startup-overlay">
+        <div class="startup-dialog">
+            <h2>財富自由投資計劃</h2>
+            <p id="startupMessage">請選擇操作方式</p>
+            <div id="startupButtons" class="startup-buttons">
+                <button id="newFileBtn" class="startup-btn primary">開新檔案</button>
+                <button id="openExistingBtn" class="startup-btn">讀取舊檔</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 新增實體對話框 -->
+    <div id="addEntityModal" class="modal hidden">
+        <div class="modal-content">
+            <h3>新增投資實體</h3>
+            <div class="form-group">
+                <label>實體名稱</label>
+                <input type="text" id="entityName" placeholder="例如：天嘉投資">
+            </div>
+            <div class="form-group">
+                <label>年化報酬率 (%)</label>
+                <input type="number" id="entityReturnRate" value="7" step="0.1" min="0" max="100">
+            </div>
+            <div class="form-group">
+                <label>起始年月</label>
+                <input type="month" id="entityStartDate">
+            </div>
+            <div class="form-group">
+                <label>結束年月</label>
+                <input type="month" id="entityEndDate">
+            </div>
+            <div class="modal-buttons">
+                <button id="cancelAddEntity" class="modal-btn">取消</button>
+                <button id="confirmAddEntity" class="modal-btn primary">新增</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 編輯實體對話框 -->
+    <div id="editEntityModal" class="modal hidden">
+        <div class="modal-content">
+            <h3>編輯投資實體</h3>
+            <div class="form-group">
+                <label>實體名稱</label>
+                <input type="text" id="editEntityName">
+            </div>
+            <div class="form-group">
+                <label>年化報酬率 (%)</label>
+                <input type="number" id="editEntityReturnRate" step="0.1" min="0" max="100">
+            </div>
+            <div class="form-group">
+                <label>起始年月</label>
+                <input type="month" id="editEntityStartDate">
+            </div>
+            <div class="form-group">
+                <label>結束年月</label>
+                <input type="month" id="editEntityEndDate">
+            </div>
+            <div class="modal-buttons">
+                <button id="cancelEditEntity" class="modal-btn">取消</button>
+                <button id="confirmEditEntity" class="modal-btn primary">儲存</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- 頁首：頁籤 + 按鈕 -->
+        <div class="header">
+            <nav class="tabs">
+                <button class="tab active" data-tab="overview">總覽</button>
+                <button class="tab" data-tab="entities">實體詳情</button>
+                <button class="tab" data-tab="fire">FIRE 模擬</button>
+            </nav>
+            <div class="actions">
+                <span id="saveStatus" class="save-status"></span>
+            </div>
+        </div>
+
+        <!-- 總覽頁 -->
+        <section id="overview" class="tab-content active">
+            <h1>投資計劃總覽</h1>
+            <p class="description">此頁面顯示所有投資實體的摘要，包含總投入、最終資產、複利收益與獲利率。</p>
+
+            <div class="overview-section">
+                <table class="summary-table">
+                    <thead>
+                        <tr>
+                            <th>實體</th>
+                            <th>總投入（USD）</th>
+                            <th>最終資產（USD）</th>
+                            <th>複利收益（USD）</th>
+                            <th>獲利率</th>
+                        </tr>
+                    </thead>
+                    <tbody id="overviewTableBody">
+                        <!-- 動態生成 -->
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td class="total-label">總計</td>
+                            <td class="total-value" id="totalInvestment">0</td>
+                            <td class="total-value" id="totalFinalAsset">0</td>
+                            <td class="total-value" id="totalProfit">0</td>
+                            <td class="total-value" id="totalProfitRate">0%</td>
+                        </tr>
+                    </tfoot>
+                </table>
+
+                <!-- 長條圖 -->
+                <div class="chart-section">
+                    <h3>資產分佈</h3>
+                    <div class="chart-legend" id="overviewLegend"></div>
+                    <div class="bar-chart" id="overviewBarChart"></div>
+                </div>
+
+                <button class="add-entity-btn" id="addEntityBtn">+ 新增投資實體</button>
+            </div>
+        </section>
+
+        <!-- 實體詳情頁 -->
+        <section id="entities" class="tab-content">
+            <h1>實體詳情</h1>
+            <p class="description">選擇投資實體以查看並編輯投入記錄。</p>
+
+            <div class="entity-selector">
+                <label>選擇實體：</label>
+                <select id="entitySelect">
+                    <option value="">-- 請選擇 --</option>
+                </select>
+                <button id="editEntityBtn" class="action-btn" disabled>編輯</button>
+                <button id="deleteEntityBtn" class="action-btn danger" disabled>刪除</button>
+            </div>
+
+            <div id="entityDetail" class="entity-detail hidden">
+                <div class="entity-info">
+                    <div class="info-item">
+                        <span class="info-label">實體名稱：</span>
+                        <span id="detailEntityName" class="info-value"></span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">年化報酬率：</span>
+                        <span id="detailReturnRate" class="info-value"></span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">投資期間：</span>
+                        <span id="detailPeriod" class="info-value"></span>
+                    </div>
+                </div>
+
+                <p class="entity-table-note">※ 每筆投入於「投入時間」當下投入，資產從該時間點開始複利成長</p>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>投入時間</th>
+                            <th>完成</th>
+                            <th>投入（USD）</th>
+                            <th>累計投入（USD）</th>
+                            <th>投入後當下累積資產（USD）</th>
+                        </tr>
+                    </thead>
+                    <tbody id="investmentTableBody">
+                        <!-- 動態生成 -->
+                    </tbody>
+                </table>
+
+                <div class="entity-summary">
+                    <div class="summary-item">
+                        <span class="summary-label">總投入：</span>
+                        <span id="entityTotalInvestment" class="summary-value">0</span>
+                        <span class="summary-unit">USD</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">最終資產：</span>
+                        <span id="entityFinalAsset" class="summary-value">0</span>
+                        <span class="summary-unit">USD</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">複利收益：</span>
+                        <span id="entityProfit" class="summary-value">0</span>
+                        <span class="summary-unit">USD</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">獲利率：</span>
+                        <span id="entityProfitRate" class="summary-value">0%</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="noEntitySelected" class="no-entity-message">
+                <p>請從上方下拉選單選擇一個投資實體，或在總覽頁新增實體。</p>
+            </div>
+        </section>
+
+        <!-- FIRE 模擬頁 -->
+        <section id="fire" class="tab-content">
+            <h1>FIRE 模擬</h1>
+            <p class="description">模擬退休後的資產提領情況，評估財務獨立的可持續性。</p>
+
+            <!-- 參數設定區 -->
+            <div class="fire-settings">
+                <div class="fire-setting-item">
+                    <label>起始資產（USD）</label>
+                    <input type="text" id="fireInitialAsset" readonly class="readonly-input">
+                    <span class="setting-hint">自動帶入總覽頁的「最終資產總計」</span>
+                </div>
+
+                <div class="fire-setting-item">
+                    <label>年化報酬率 (%)</label>
+                    <input type="number" id="fireReturnRate" value="5" step="0.1" min="0" max="100">
+                </div>
+
+                <div class="fire-setting-item">
+                    <label>提領方式</label>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="withdrawalType" value="fixed" checked>
+                            <span>固定金額</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="withdrawalType" value="percentage">
+                            <span>固定比例</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="fire-setting-item" id="fixedAmountSetting">
+                    <label>每年提領金額（USD）</label>
+                    <input type="number" id="fireWithdrawalAmount" value="40000" step="100" min="0">
+                </div>
+
+                <div class="fire-setting-item hidden" id="percentageSetting">
+                    <label>每年提領比例 (%)</label>
+                    <input type="number" id="fireWithdrawalPercentage" value="4" step="0.1" min="0" max="100">
+                </div>
+
+                <div class="fire-setting-item">
+                    <label>模擬年數</label>
+                    <input type="number" id="fireSimulationYears" value="50" step="1" min="1" max="100">
+                </div>
+
+                <div class="fire-setting-item">
+                    <label>美金兌台幣匯率</label>
+                    <input type="number" id="fireExchangeRate" value="32" step="0.1" min="1">
+                </div>
+            </div>
+
+            <!-- 摘要區 -->
+            <div class="fire-summary">
+                <div class="fire-summary-item" id="fireDepletionInfo">
+                    <span class="fire-summary-label">資產狀態</span>
+                    <span class="fire-summary-value" id="fireDepletionStatus">-</span>
+                </div>
+            </div>
+
+            <!-- 資產變化圖表 -->
+            <div class="fire-chart-section">
+                <h3>資產變化趨勢</h3>
+                <div class="fire-chart" id="fireChart"></div>
+            </div>
+
+            <!-- 模擬結果表格 -->
+            <p class="fire-table-note">※ 假設於每年年末提領，讓資產享受完整一年的複利成長後再提領</p>
+            <div class="fire-table-container">
+                <table class="fire-table">
+                    <thead>
+                        <tr>
+                            <th>年度</th>
+                            <th>年初資產（USD）</th>
+                            <th>投資收益（USD）</th>
+                            <th>提領金額（USD）</th>
+                            <th>提領金額（TWD）</th>
+                            <th>年末資產（USD）</th>
+                        </tr>
+                    </thead>
+                    <tbody id="fireTableBody">
+                        <!-- 動態生成 -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
