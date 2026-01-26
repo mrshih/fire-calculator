@@ -8,12 +8,12 @@
 
 檔案：`index.html`
 
-找到以下程式碼（位於設定頁面區塊內）：
+找到以下程式碼（位於頁面底部 footer）：
 
 ```html
-<div class="settings-footer">
-    <p class="settings-version">程式版本：v1.0</p>
-</div>
+<footer class="app-footer">
+    <span class="app-version">v1.1</span>
+</footer>
 ```
 
 ### 版本格式

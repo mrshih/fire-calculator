@@ -979,13 +979,15 @@ h3 {
     color: #888;
 }
 
-.settings-footer {
-    margin-top: 40px;
-    padding-top: 20px;
-    border-top: 1px solid #e0e0e0;
+/* 全域 Footer */
+.app-footer {
+    text-align: center;
+    padding: 20px;
+    margin-top: 10px;
 }
 
-.settings-version {
-    font-size: 13px;
-    color: #999;
+.app-version {
+    font-size: 12px;
+    color: #bbb;
+    letter-spacing: 0.5px;
 }
