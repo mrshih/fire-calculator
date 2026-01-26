@@ -3,23 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>財富自由投資計劃 v4.0</title>
+    <title>財富自由投資計劃 v5.0</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <!-- 啟動遮罩 -->
-    <div id="startupOverlay" class="startup-overlay">
-        <div class="startup-dialog">
-            <h2>財富自由投資計劃</h2>
-            <p id="startupMessage">歡迎使用！資料會自動儲存在瀏覽器中。</p>
-            <div id="startupButtons" class="startup-buttons">
-                <button id="newFileBtn" class="startup-btn primary">開始使用</button>
-                <button id="openExistingBtn" class="startup-btn">匯入舊資料</button>
-                <input type="file" id="importFileInput" accept=".json" style="display:none">
-            </div>
-        </div>
-    </div>
-
     <!-- 新增實體對話框 -->
     <div id="addEntityModal" class="modal hidden">
         <div class="modal-content">
@@ -81,9 +68,9 @@
                 <button class="tab active" data-tab="overview">總覽</button>
                 <button class="tab" data-tab="entities">實體詳情</button>
                 <button class="tab" data-tab="fire">FIRE 模擬</button>
+                <button class="tab" data-tab="settings">設定</button>
             </nav>
             <div class="actions">
-                <button id="exportBtn" class="header-btn">備份資料</button>
                 <span id="saveStatus" class="save-status"></span>
             </div>
         </div>
@@ -322,6 +309,27 @@
                         <!-- 動態生成 -->
                     </tbody>
                 </table>
+            </div>
+        </section>
+
+        <!-- 設定頁 -->
+        <section id="settings" class="tab-content">
+            <div class="settings-section">
+                <h3>資料儲存說明</h3>
+                <p class="settings-description">
+                    您的資料會自動儲存在瀏覽器的 localStorage 中。<br>
+                    如需備份或轉移到其他裝置，請使用下方的備份/匯入功能。
+                </p>
+
+                <h3>備份與匯入</h3>
+                <div class="settings-buttons">
+                    <button id="exportBtn" class="settings-btn primary">匯出備份檔案</button>
+                    <button id="importBtn" class="settings-btn">匯入備份檔案</button>
+                    <input type="file" id="importFileInput" accept=".json" style="display:none">
+                </div>
+                <p class="settings-hint">
+                    備份檔案格式為 JSON，檔名會包含備份時間。
+                </p>
             </div>
         </section>
     </div>

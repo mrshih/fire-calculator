@@ -99,7 +99,7 @@ function importData(file) {
                 data = imported;
                 saveToLocalStorage();
                 renderAll();
-                showSaveStatus('saved');
+                alert('匯入成功！');
             } else {
                 alert('無效的資料格式');
             }
@@ -909,44 +909,31 @@ function autoSave() {
 }
 
 
-// 隱藏啟動遮罩
-function hideOverlay() {
-    document.getElementById('startupOverlay').classList.add('hidden');
-    setupTabs();
-    setupEntitySelector();
-    setupAddEntity();
-    setupEditEntity();
-    setupDeleteEntity();
-    setupFIRESettings();
-    renderAll();
-    isInitialized = true;
-
-    // 綁定備份按鈕
+// 設定頁面
+function setupSettings() {
     document.getElementById('exportBtn').addEventListener('click', exportData);
-}
-
-// 設定啟動畫面按鈕
-function setupStartupButtons() {
-    document.getElementById('newFileBtn').addEventListener('click', () => hideOverlay());
-    document.getElementById('openExistingBtn').addEventListener('click', () => {
+    document.getElementById('importBtn').addEventListener('click', () => {
         document.getElementById('importFileInput').click();
     });
     document.getElementById('importFileInput').addEventListener('change', (e) => {
         if (e.target.files[0]) {
             importData(e.target.files[0]);
-            hideOverlay();
         }
     });
 }
 
 // 初始化
 function init() {
-    const hasData = loadFromLocalStorage();
-    if (hasData) {
-        hideOverlay();
-    } else {
-        setupStartupButtons();
-    }
+    loadFromLocalStorage();
+    setupTabs();
+    setupEntitySelector();
+    setupAddEntity();
+    setupEditEntity();
+    setupDeleteEntity();
+    setupFIRESettings();
+    setupSettings();
+    renderAll();
+    isInitialized = true;
 }
 
 // 啟動
