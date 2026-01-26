@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>財富自由投資計劃 v3.0</title>
+    <title>財富自由投資計劃 v4.0</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -11,10 +11,11 @@
     <div id="startupOverlay" class="startup-overlay">
         <div class="startup-dialog">
             <h2>財富自由投資計劃</h2>
-            <p id="startupMessage">請選擇操作方式</p>
+            <p id="startupMessage">歡迎使用！資料會自動儲存在瀏覽器中。</p>
             <div id="startupButtons" class="startup-buttons">
-                <button id="newFileBtn" class="startup-btn primary">開新檔案</button>
-                <button id="openExistingBtn" class="startup-btn">讀取舊檔</button>
+                <button id="newFileBtn" class="startup-btn primary">開始使用</button>
+                <button id="openExistingBtn" class="startup-btn">匯入舊資料</button>
+                <input type="file" id="importFileInput" accept=".json" style="display:none">
             </div>
         </div>
     </div>
@@ -82,6 +83,7 @@
                 <button class="tab" data-tab="fire">FIRE 模擬</button>
             </nav>
             <div class="actions">
+                <button id="exportBtn" class="header-btn">備份資料</button>
                 <span id="saveStatus" class="save-status"></span>
             </div>
         </div>

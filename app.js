@@ -14,8 +14,8 @@ let data = {
     }
 };
 
-// 檔案句柄（用於自動儲存）
-let fileHandle = null;
+// localStorage 鍵名
+const LOCAL_STORAGE_KEY = 'fireCalculatorData';
 
 // 是否已初始化
 let isInitialized = false;
@@ -46,6 +46,68 @@ function formatPercent(value) {
 // 格式化美金（取到個位數，帶千分位）
 function formatUSD(value) {
     return Math.round(value).toLocaleString('en-US');
+}
+
+// 儲存到 localStorage
+function saveToLocalStorage() {
+    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(data));
+}
+
+// 從 localStorage 載入
+function loadFromLocalStorage() {
+    const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
+    if (saved) {
+        try {
+            const parsed = JSON.parse(saved);
+            if (parsed.entities && Array.isArray(parsed.entities)) {
+                data = parsed;
+                return true;
+            }
+        } catch (e) {
+            console.error('載入資料失敗:', e);
+        }
+    }
+    return false;
+}
+
+// 備份資料（下載 JSON）
+function exportData() {
+    const now = new Date();
+    const timestamp = now.getFullYear() + '-' +
+        String(now.getMonth() + 1).padStart(2, '0') + '-' +
+        String(now.getDate()).padStart(2, '0') + '_' +
+        String(now.getHours()).padStart(2, '0') + '-' +
+        String(now.getMinutes()).padStart(2, '0') + '-' +
+        String(now.getSeconds()).padStart(2, '0');
+
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `財富自由投資計劃_${timestamp}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+}
+
+// 匯入資料
+function importData(file) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        try {
+            const imported = JSON.parse(e.target.result);
+            if (imported.entities && Array.isArray(imported.entities)) {
+                data = imported;
+                saveToLocalStorage();
+                renderAll();
+                showSaveStatus('saved');
+            } else {
+                alert('無效的資料格式');
+            }
+        } catch (err) {
+            alert('檔案格式錯誤');
+        }
+    };
+    reader.readAsText(file);
 }
 
 // 解析年月字串為日期物件
@@ -835,85 +897,17 @@ function showSaveStatus(status) {
 }
 
 // 自動儲存
-async function autoSave() {
+function autoSave() {
     if (!isInitialized) return;
-
-    if (!('showSaveFilePicker' in window)) {
-        return;
-    }
-
-    if (!fileHandle) {
-        showSaveStatus('needSetup');
-        return;
-    }
-
     showSaveStatus('saving');
     try {
-        const writable = await fileHandle.createWritable();
-        await writable.write(JSON.stringify(data, null, 2));
-        await writable.close();
+        saveToLocalStorage();
         showSaveStatus('saved');
     } catch (err) {
         showSaveStatus('error');
-        console.error('自動儲存失敗:', err);
     }
 }
 
-// 建立新檔案
-async function createNewFile() {
-    try {
-        fileHandle = await window.showSaveFilePicker({
-            suggestedName: '財富自由投資計劃.json',
-            types: [{
-                description: 'JSON 檔案',
-                accept: { 'application/json': ['.json'] }
-            }]
-        });
-
-        const writable = await fileHandle.createWritable();
-        await writable.write(JSON.stringify(data, null, 2));
-        await writable.close();
-
-        hideOverlay();
-    } catch (err) {
-        if (err.name !== 'AbortError') {
-            alert('建立檔案失敗');
-            console.error('建立檔案失敗:', err);
-        }
-    }
-}
-
-// 開啟既有檔案
-async function openExistingFile() {
-    try {
-        const [handle] = await window.showOpenFilePicker({
-            types: [{
-                description: 'JSON 檔案',
-                accept: { 'application/json': ['.json'] }
-            }]
-        });
-
-        fileHandle = handle;
-
-        const file = await handle.getFile();
-        const text = await file.text();
-        const importedData = JSON.parse(text);
-
-        if (importedData.entities && Array.isArray(importedData.entities)) {
-            data = importedData;
-        } else {
-            alert('無效的資料格式');
-            return;
-        }
-
-        hideOverlay();
-    } catch (err) {
-        if (err.name !== 'AbortError') {
-            alert('開啟檔案失敗');
-            console.error('開啟檔案失敗:', err);
-        }
-    }
-}
 
 // 隱藏啟動遮罩
 function hideOverlay() {
@@ -926,27 +920,33 @@ function hideOverlay() {
     setupFIRESettings();
     renderAll();
     isInitialized = true;
+
+    // 綁定備份按鈕
+    document.getElementById('exportBtn').addEventListener('click', exportData);
 }
 
-// 檢查瀏覽器支援
-function checkBrowserSupport() {
-    const overlay = document.getElementById('startupOverlay');
-    const message = document.getElementById('startupMessage');
-    const buttons = document.getElementById('startupButtons');
-
-    if (!('showSaveFilePicker' in window)) {
-        message.textContent = '此瀏覽器不支援自動儲存功能，請使用 Chrome 或 Edge 瀏覽器';
-        buttons.style.display = 'none';
-        return;
-    }
-
-    document.getElementById('newFileBtn').addEventListener('click', createNewFile);
-    document.getElementById('openExistingBtn').addEventListener('click', openExistingFile);
+// 設定啟動畫面按鈕
+function setupStartupButtons() {
+    document.getElementById('newFileBtn').addEventListener('click', () => hideOverlay());
+    document.getElementById('openExistingBtn').addEventListener('click', () => {
+        document.getElementById('importFileInput').click();
+    });
+    document.getElementById('importFileInput').addEventListener('change', (e) => {
+        if (e.target.files[0]) {
+            importData(e.target.files[0]);
+            hideOverlay();
+        }
+    });
 }
 
 // 初始化
 function init() {
-    checkBrowserSupport();
+    const hasData = loadFromLocalStorage();
+    if (hasData) {
+        hideOverlay();
+    } else {
+        setupStartupButtons();
+    }
 }
 
 // 啟動
