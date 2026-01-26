@@ -978,3 +978,9 @@ h3 {
     font-size: 13px;
     color: #888;
 }
+
+.settings-update {
+    margin-top: 30px;
+    font-size: 13px;
+    color: #999;
+}
