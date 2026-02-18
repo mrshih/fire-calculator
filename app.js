@@ -89,6 +89,30 @@ function exportData() {
     URL.revokeObjectURL(url);
 }
 
+// 清除所有資料
+function clearAllData() {
+    if (!confirm('確定要清除所有資料嗎？此操作無法復原。')) return;
+    if (!confirm('再次確認：所有投資實體與設定都將被刪除。是否繼續？')) return;
+
+    data = {
+        entities: [],
+        fireSettings: {
+            returnRate: 0.05,
+            withdrawalType: "fixed",
+            withdrawalAmount: 40000,
+            withdrawalPercentage: 4,
+            simulationYears: 50,
+            exchangeRate: 32,
+            inflationRate: 0.03
+        }
+    };
+    selectedEntityId = null;
+    document.getElementById('entitySelect').value = '';
+    saveToLocalStorage();
+    renderAll();
+    alert('所有資料已清除。');
+}
+
 // 匯入資料
 function importData(file) {
     const reader = new FileReader();
@@ -920,6 +944,7 @@ function setupSettings() {
             importData(e.target.files[0]);
         }
     });
+    document.getElementById('clearAllBtn').addEventListener('click', clearAllData);
 }
 
 // 初始化

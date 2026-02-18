@@ -970,8 +970,17 @@ h3 {
     color: #333;
 }
 
-.settings-btn:not(.primary):hover {
+.settings-btn:not(.primary):not(.danger):hover {
     background: #d0d0d0;
+}
+
+.settings-btn.danger {
+    background: #e74c3c;
+    color: white;
+}
+
+.settings-btn.danger:hover {
+    background: #c0392b;
 }
 
 .settings-hint {
